@@ -752,13 +752,18 @@
     ArrowRight:'right', KeyD:'right'
   };
   const isBoostKey = c => c==='ShiftLeft' || c==='ShiftRight' || c==='Space';
-  window.addEventListener('keydown', e => {
+  const inField = e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName);
+  function onKeyDown(e){
+    if (inField(e)) return;                          // let dropdowns keep their keys
     if (KEY[e.code]) { e.preventDefault(); setDir(KEY[e.code]); return; }
     if (isBoostKey(e.code)) { e.preventDefault(); boosting = true; board.classList.toggle('boost', state==='playing'); }
     else if (e.code === 'Escape' || e.code === 'KeyP') { if (state==='playing'||state==='paused') togglePause(); }
     else if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (state==='ready'||state==='over') start(); }
-  });
-  window.addEventListener('keyup', e => { if (isBoostKey(e.code)){ boosting=false; board.classList.remove('boost'); } });
+  }
+  function onKeyUp(e){ if (isBoostKey(e.code)){ boosting=false; board.classList.remove('boost'); } }
+  // capture phase = fire before most browser-extension key listeners
+  window.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('keyup', onKeyUp, true);
 
   // on-screen dpad
   document.querySelectorAll('.dpad .pad').forEach(btn => {
