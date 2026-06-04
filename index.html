@@ -331,10 +331,10 @@
       mode:"🎯 Mode", timeUp:"⏰ Time's up!",
       startTitle:"Help Yi'er find Bubu!", startBtn:"🌱 Play",
       startSub:"Eat Bubu 💛 to grow. Avoid the walls and yourself. Catch the ⏱️ blinking Bubu for double points!",
-      pauseTitle:"☕ Paused", pauseSub:"Tap ▶ or press Esc to continue", pauseBtn:"▶ Resume",
+      pauseTitle:"☕ Paused", pauseSub:"Tap ▶ or tap Space / Esc to continue", pauseBtn:"▶ Resume",
       overTitle:"Game Over", overBtn:"🔄 Play Again", recordBadge:"🎉 New Record!",
       dpadShow:"📱 D-Pad", dpadHide:"🙈 Hide Keys",
-      tips:"⌨️ Arrows / 👆 swipe to move · hold Space/Shift to boost · Esc to pause",
+      tips:"⌨️ Arrows / 👆 swipe to move · hold Space/Shift to boost · tap Space or Esc to pause",
       double:g=>`💛 DOUBLE! +${g}`, miss:p=>`😣 Bubu ran away! -${p}`,
       recordBanner:"🎉 New record! Amazing!",
       milestones:["Awesome!","On fire! 🔥","Keep going!","Yummy 💛","Wow!"]
@@ -345,10 +345,10 @@
       mode:"🎯 模式", timeUp:"⏰ 时间到!",
       startTitle:"帮一二找到布布!", startBtn:"🌱 开始",
       startSub:"吃布布 💛 变长,别撞墙或咬到自己。抢到 ⏱️ 闪烁的布布可双倍得分!",
-      pauseTitle:"☕ 已暂停", pauseSub:"点 ▶ 或按 Esc 继续", pauseBtn:"▶ 继续",
+      pauseTitle:"☕ 已暂停", pauseSub:"点 ▶ 或 轻按空格/Esc 继续", pauseBtn:"▶ 继续",
       overTitle:"游戏结束", overBtn:"🔄 再玩一次", recordBadge:"🎉 新纪录!",
       dpadShow:"📱 方向键", dpadHide:"🙈 收起",
-      tips:"⌨️ 方向键/👆滑动 移动 · 长按 空格/Shift 加速 · Esc 暂停",
+      tips:"⌨️ 方向键/👆滑动 移动 · 长按 空格/Shift 加速 · 轻按空格 或 Esc 暂停",
       double:g=>`💛 双倍!+${g}`, miss:p=>`😣 布布跑掉了 -${p}`,
       recordBanner:"🎉 新纪录!好厉害!",
       milestones:["好厉害!","停不下来 🔥","继续加油!","好吃 💛","哇!"]
@@ -359,10 +359,10 @@
       mode:"🎯 Chế độ", timeUp:"⏰ Hết giờ!",
       startTitle:"Giúp Yi'er tìm Bubu!", startBtn:"🌱 Chơi",
       startSub:"Ăn Bubu 💛 để dài ra. Tránh tường và chính mình. Bắt Bubu ⏱️ nhấp nháy để nhân đôi điểm!",
-      pauseTitle:"☕ Tạm dừng", pauseSub:"Nhấn ▶ hoặc Esc để tiếp tục", pauseBtn:"▶ Tiếp tục",
+      pauseTitle:"☕ Tạm dừng", pauseSub:"Nhấn ▶ hoặc chạm Space/Esc để tiếp tục", pauseBtn:"▶ Tiếp tục",
       overTitle:"Kết thúc", overBtn:"🔄 Chơi lại", recordBadge:"🎉 Kỷ lục mới!",
       dpadShow:"📱 Phím", dpadHide:"🙈 Ẩn phím",
-      tips:"⌨️ Phím mũi tên/👆 vuốt để di chuyển · giữ Space/Shift để tăng tốc · Esc tạm dừng",
+      tips:"⌨️ Phím mũi tên/👆 vuốt để di chuyển · giữ Space/Shift để tăng tốc · chạm Space hoặc Esc để tạm dừng",
       double:g=>`💛 NHÂN ĐÔI! +${g}`, miss:p=>`😣 Bubu chạy mất! -${p}`,
       recordBanner:"🎉 Kỷ lục mới! Tuyệt vời!",
       milestones:["Tuyệt!","Bùng nổ 🔥","Cố lên!","Ngon 💛","Wow!"]
@@ -373,10 +373,10 @@
       mode:"🎯 模式", timeUp:"⏰ 時間到!",
       startTitle:"幫一二找到布布!", startBtn:"🌱 開始",
       startSub:"吃布布 💛 變長,別撞牆或咬到自己。搶到 ⏱️ 閃爍的布布可雙倍得分!",
-      pauseTitle:"☕ 已暫停", pauseSub:"點 ▶ 或按 Esc 繼續", pauseBtn:"▶ 繼續",
+      pauseTitle:"☕ 已暫停", pauseSub:"點 ▶ 或 輕按空格/Esc 繼續", pauseBtn:"▶ 繼續",
       overTitle:"遊戲結束", overBtn:"🔄 再玩一次", recordBadge:"🎉 新紀錄!",
       dpadShow:"📱 方向鍵", dpadHide:"🙈 收起",
-      tips:"⌨️ 方向鍵/👆滑動 移動 · 長按 空格/Shift 加速 · Esc 暫停",
+      tips:"⌨️ 方向鍵/👆滑動 移動 · 長按 空格/Shift 加速 · 輕按空格 或 Esc 暫停",
       double:g=>`💛 雙倍!+${g}`, miss:p=>`😣 布布跑掉了 -${p}`,
       recordBanner:"🎉 新紀錄!好厲害!",
       milestones:["好厲害!","停不下來 🔥","繼續加油!","好吃 💛","哇!"]
@@ -751,16 +751,28 @@
     ArrowLeft:'left',  KeyA:'left',
     ArrowRight:'right', KeyD:'right'
   };
-  const isBoostKey = c => c==='ShiftLeft' || c==='ShiftRight' || c==='Space';
   const inField = e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName);
+  const TAP_MS = 250;                                // space held shorter than this = a tap
+  let spaceHeld = false, spaceDownAt = 0;
   function onKeyDown(e){
     if (inField(e)) return;                          // let dropdowns keep their keys
     if (KEY[e.code]) { e.preventDefault(); setDir(KEY[e.code]); return; }
-    if (isBoostKey(e.code)) { e.preventDefault(); boosting = true; board.classList.toggle('boost', state==='playing'); }
+    if (e.code === 'Space') {                        // hold = boost, short tap = pause/resume (handled on keyup)
+      e.preventDefault();
+      if (!spaceHeld) { spaceHeld = true; spaceDownAt = performance.now(); }
+      boosting = true; board.classList.toggle('boost', state==='playing');
+    }
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); boosting = true; board.classList.toggle('boost', state==='playing'); }
     else if (e.code === 'Escape' || e.code === 'KeyP') { if (state==='playing'||state==='paused') togglePause(); }
     else if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (state==='ready'||state==='over') start(); }
   }
-  function onKeyUp(e){ if (isBoostKey(e.code)){ boosting=false; board.classList.remove('boost'); } }
+  function onKeyUp(e){
+    if (e.code === 'Space') {
+      spaceHeld = false; boosting = false; board.classList.remove('boost');
+      if (performance.now() - spaceDownAt < TAP_MS && (state==='playing' || state==='paused')) togglePause();
+    }
+    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { boosting = false; board.classList.remove('boost'); }
+  }
   // capture phase = fire before most browser-extension key listeners
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', onKeyUp, true);
