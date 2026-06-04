@@ -334,7 +334,7 @@
       pauseTitle:"☕ Paused", pauseSub:"Tap ▶ or tap Space / Esc to continue", pauseBtn:"▶ Resume",
       overTitle:"Game Over", overBtn:"🔄 Play Again", recordBadge:"🎉 New Record!",
       dpadShow:"📱 D-Pad", dpadHide:"🙈 Hide Keys",
-      tips:"⌨️ Arrows / 👆 swipe to move · hold Space/Shift to boost · tap Space or Esc to pause",
+      tips:"⌨️ Arrows / 👆 swipe to move · hold a direction to boost · tap Space or Esc to pause",
       double:g=>`💛 DOUBLE! +${g}`, miss:p=>`😣 Bubu ran away! -${p}`,
       recordBanner:"🎉 New record! Amazing!",
       milestones:["Awesome!","On fire! 🔥","Keep going!","Yummy 💛","Wow!"]
@@ -348,7 +348,7 @@
       pauseTitle:"☕ 已暂停", pauseSub:"点 ▶ 或 轻按空格/Esc 继续", pauseBtn:"▶ 继续",
       overTitle:"游戏结束", overBtn:"🔄 再玩一次", recordBadge:"🎉 新纪录!",
       dpadShow:"📱 方向键", dpadHide:"🙈 收起",
-      tips:"⌨️ 方向键/👆滑动 移动 · 长按 空格/Shift 加速 · 轻按空格 或 Esc 暂停",
+      tips:"⌨️ 方向键/👆滑动 移动 · 长按方向键加速 · 轻按空格 或 Esc 暂停",
       double:g=>`💛 双倍!+${g}`, miss:p=>`😣 布布跑掉了 -${p}`,
       recordBanner:"🎉 新纪录!好厉害!",
       milestones:["好厉害!","停不下来 🔥","继续加油!","好吃 💛","哇!"]
@@ -362,7 +362,7 @@
       pauseTitle:"☕ Tạm dừng", pauseSub:"Nhấn ▶ hoặc chạm Space/Esc để tiếp tục", pauseBtn:"▶ Tiếp tục",
       overTitle:"Kết thúc", overBtn:"🔄 Chơi lại", recordBadge:"🎉 Kỷ lục mới!",
       dpadShow:"📱 Phím", dpadHide:"🙈 Ẩn phím",
-      tips:"⌨️ Phím mũi tên/👆 vuốt để di chuyển · giữ Space/Shift để tăng tốc · chạm Space hoặc Esc để tạm dừng",
+      tips:"⌨️ Phím mũi tên/👆 vuốt để di chuyển · giữ phím hướng để tăng tốc · chạm Space hoặc Esc để tạm dừng",
       double:g=>`💛 NHÂN ĐÔI! +${g}`, miss:p=>`😣 Bubu chạy mất! -${p}`,
       recordBanner:"🎉 Kỷ lục mới! Tuyệt vời!",
       milestones:["Tuyệt!","Bùng nổ 🔥","Cố lên!","Ngon 💛","Wow!"]
@@ -376,7 +376,7 @@
       pauseTitle:"☕ 已暫停", pauseSub:"點 ▶ 或 輕按空格/Esc 繼續", pauseBtn:"▶ 繼續",
       overTitle:"遊戲結束", overBtn:"🔄 再玩一次", recordBadge:"🎉 新紀錄!",
       dpadShow:"📱 方向鍵", dpadHide:"🙈 收起",
-      tips:"⌨️ 方向鍵/👆滑動 移動 · 長按 空格/Shift 加速 · 輕按空格 或 Esc 暫停",
+      tips:"⌨️ 方向鍵/👆滑動 移動 · 長按方向鍵加速 · 輕按空格 或 Esc 暫停",
       double:g=>`💛 雙倍!+${g}`, miss:p=>`😣 布布跑掉了 -${p}`,
       recordBanner:"🎉 新紀錄!好厲害!",
       milestones:["好厲害!","停不下來 🔥","繼續加油!","好吃 💛","哇!"]
@@ -430,7 +430,7 @@
     const cy = (ROWS/2|0);
     snake = [{x:4,y:cy},{x:3,y:cy},{x:2,y:cy}];
     dir = {x:1,y:0}; nextDir = {x:1,y:0};
-    score = 0; scoreV.textContent = 0; boosting = false; board.classList.remove('boost');
+    score = 0; scoreV.textContent = 0; boosting = false; boostBtnHeld = false; boostKeys.clear(); board.classList.remove('boost');
     particles=[]; pops=[]; combo=0; comboExpire=0; lastMilestone=0;
     prevTail=null; lastWasSpecial=false;
     if (comboEl) updateCombo(false);
@@ -509,7 +509,7 @@
     placeFood();
   }
   function gameOver(timeUp) {
-    state = 'over'; clearTimeout(tickTimer); boosting = false; board.classList.remove('boost');
+    state = 'over'; clearTimeout(tickTimer); boosting = false; boostBtnHeld = false; boostKeys.clear(); board.classList.remove('boost');
     $('overTitle').textContent = timeUp ? L.timeUp : L.overTitle;
     const record = score > best && score > 0;
     if (record) { best = score; localStorage.setItem('yier-snake-best', best); bestV.textContent = best; bump(bestV); }
@@ -754,24 +754,31 @@
   const inField = e => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName);
   const TAP_MS = 250;                                // space held shorter than this = a tap
   let spaceHeld = false, spaceDownAt = 0;
+  let boostKeys = new Set(), boostBtnHeld = false;   // boost while holding a direction key or the ⚡ button
+  function refreshBoost(){
+    boosting = boostKeys.size > 0 || boostBtnHeld;
+    board.classList.toggle('boost', boosting && state==='playing');
+  }
   function onKeyDown(e){
     if (inField(e)) return;                          // let dropdowns keep their keys
-    if (KEY[e.code]) { e.preventDefault(); setDir(KEY[e.code]); return; }
-    if (e.code === 'Space') {                        // hold = boost, short tap = pause/resume (handled on keyup)
+    if (KEY[e.code]) {                               // hold a direction key = move + accelerate
+      e.preventDefault(); setDir(KEY[e.code]);
+      boostKeys.add(e.code); refreshBoost();
+      return;
+    }
+    if (e.code === 'Space') {                        // record press; short tap = pause/resume (on keyup)
       e.preventDefault();
       if (!spaceHeld) { spaceHeld = true; spaceDownAt = performance.now(); }
-      boosting = true; board.classList.toggle('boost', state==='playing');
     }
-    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { e.preventDefault(); boosting = true; board.classList.toggle('boost', state==='playing'); }
     else if (e.code === 'Escape' || e.code === 'KeyP') { if (state==='playing'||state==='paused') togglePause(); }
     else if (e.code === 'Enter' || e.code === 'NumpadEnter') { if (state==='ready'||state==='over') start(); }
   }
   function onKeyUp(e){
+    if (KEY[e.code]) { boostKeys.delete(e.code); refreshBoost(); return; }
     if (e.code === 'Space') {
-      spaceHeld = false; boosting = false; board.classList.remove('boost');
+      spaceHeld = false;
       if (performance.now() - spaceDownAt < TAP_MS && (state==='playing' || state==='paused')) togglePause();
     }
-    else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { boosting = false; board.classList.remove('boost'); }
   }
   // capture phase = fire before most browser-extension key listeners
   window.addEventListener('keydown', onKeyDown, true);
@@ -784,8 +791,8 @@
   });
   // boost button (hold)
   const boostBtn = $('boost');
-  const boostOn  = e => { e.preventDefault(); boosting=true; boostBtn.classList.add('on'); if(state==='playing') board.classList.add('boost'); };
-  const boostOff = e => { if(e) e.preventDefault(); boosting=false; boostBtn.classList.remove('on'); board.classList.remove('boost'); };
+  const boostOn  = e => { e.preventDefault(); boostBtnHeld=true; boostBtn.classList.add('on'); refreshBoost(); };
+  const boostOff = e => { if(e) e.preventDefault(); boostBtnHeld=false; boostBtn.classList.remove('on'); refreshBoost(); };
   boostBtn.addEventListener('pointerdown', boostOn);
   boostBtn.addEventListener('pointerup', boostOff);
   boostBtn.addEventListener('pointerleave', boostOff);
